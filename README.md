@@ -1,4 +1,8 @@
-﻿# WhatsAppVDFix
+﻿<p align="center">
+  <img src="assets/desc_03.jpeg" alt="WhatsAppVDFix — Zero-flash Windows 11 patch for WhatsApp Desktop (WebView2) invisible overlays across Virtual Desktops" width="100%" />
+</p>
+
+# WhatsAppVDFix
 
 A tiny, zero-dependency, event-driven Windows 11 patch (~220 lines of C#, compiles to ~9.5 KB) that fixes the **invisible click-blocking overlay bug** caused by **WhatsApp Desktop (Microsoft Store / WebView2)** when switching between **Windows 11 Virtual Desktops**.
 
@@ -7,6 +11,10 @@ A tiny, zero-dependency, event-driven Windows 11 patch (~220 lines of C#, compil
 ## What Is This?
 
 **WhatsAppVDFix** is a minimal, headless background patch for Windows 11 — not a heavy app, not a UI tool, and not a tray utility. It runs silently at **0% idle CPU**, requires **no administrator privileges**, makes **no network calls**, and exists solely to fix one specific Win32/DWM window-cloaking bug in the WebView2 version of WhatsApp Desktop until Meta/Microsoft patches it upstream.
+
+<p align="center">
+  <img src="assets/desc_01.jpeg" alt="Before vs. After comparison showing the invisible msedgewebview2.exe ghost overlay blocking desktop clicks and how WhatsAppVDFix restores click-through" width="100%" />
+</p>
 
 ### Key Characteristics
 - **Root-cause fix, not a minimize workaround**: Never minimizes, moves, resizes, activates, or changes the Z-order of your WhatsApp window.
@@ -20,13 +28,18 @@ A tiny, zero-dependency, event-driven Windows 11 patch (~220 lines of C#, compil
 ## Why Does This Patch Exist? (The Bug & Technical Root Cause)
 
 ### The Symptom
-If you use **Windows 11 Virtual Desktops** (`Win + Ctrl + Left/Right`) and leave the Microsoft Store **WhatsApp Desktop** app open (unminimized) on Virtual Desktop A, switching to Virtual Desktop B causes a frustrating issue:
+If you use **Windows 11 Virtual Desktops** (`Win + Ctrl + Left/Right`) and leave the Microsoft Store **WhatsApp Desktop** app open (unminimized) on Virtual Desktop 1, switching to Virtual Desktop 2 causes a frustrating issue:
 
-- The exact rectangular area of the screen where WhatsApp sits on Desktop A becomes **completely dead to mouse input** on Desktop B.
-- Left-clicks, right-clicks, and desktop icons (such as the Recycle Bin) inside that region stop responding, even though WhatsApp is not visible on Desktop B.
+- The exact rectangular area of the screen where WhatsApp sits on Desktop 1 becomes **completely dead to mouse input** on Desktop 2.
+- Left-clicks, right-clicks, and desktop icons (such as the Recycle Bin) inside that region stop responding, even though WhatsApp is not visible on Desktop 2.
 - Areas of the screen outside WhatsApp's window rectangle continue to work normally.
 
 ### Technical Root Cause (Verified via Win32 & DWM)
+
+<p align="center">
+  <img src="assets/desc_02.jpeg" alt="Exploded 3D layer analysis of Windows 11 Virtual Desktop cloaking: WhatsApp.Root, msedgewebview2.exe, and Program Manager" width="100%" />
+</p>
+
 The modern WhatsApp Desktop app for Windows wraps WhatsApp Web inside a **Microsoft Edge WebView2** layered host window. When you switch away from WhatsApp's Virtual Desktop:
 
 1. Windows correctly cloaks the main WhatsApp host window:
