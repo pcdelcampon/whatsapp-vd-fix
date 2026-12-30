@@ -2,7 +2,19 @@
   <img src="assets/desc_03.jpeg" alt="WhatsAppVDFix — Zero-flash Windows 11 patch for WhatsApp Desktop (WebView2) invisible overlays across Virtual Desktops" width="100%" />
 </p>
 
-# WhatsAppVDFix
+<h1 align="center">WhatsAppVDFix</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/OS-Windows%2011-0078D6?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11" />
+  <img src="https://img.shields.io/badge/C%23-Win32%20%2F%20DWM-512BD4?style=flat-square" alt="C# Win32 DWM" />
+  <img src="https://img.shields.io/badge/Idle%20CPU-0%25-25D366?style=flat-square" alt="0% Idle CPU" />
+  <img src="https://img.shields.io/badge/Binary-~9.5%20KB-1E293B?style=flat-square" alt="~9.5 KB" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" />
+</p>
+
+<p align="center">
+  <strong>English</strong> · <a href="README.es.md">Español</a>
+</p>
 
 A tiny, zero-dependency, event-driven Windows 11 patch (~220 lines of C#, compiles to ~9.5 KB) that fixes the **invisible click-blocking overlay bug** caused by **WhatsApp Desktop (Microsoft Store / WebView2)** when switching between **Windows 11 Virtual Desktops**.
 
@@ -14,6 +26,8 @@ A tiny, zero-dependency, event-driven Windows 11 patch (~220 lines of C#, compil
 
 <p align="center">
   <img src="assets/desc_01.jpeg" alt="Before vs. After comparison showing the invisible msedgewebview2.exe ghost overlay blocking desktop clicks and how WhatsAppVDFix restores click-through" width="100%" />
+  <br />
+  <sub><em>Example shown with WhatsApp snapped to the left half; the bug (and fix) applies to whatever size, position, or monitor WhatsApp occupies.</em></sub>
 </p>
 
 ### Key Characteristics
@@ -89,7 +103,7 @@ What `install.ps1` does:
 ### Option 2 — Manual / Local Build (Inspect Before Running)
 1. Click **Code → Download ZIP** (or clone this repository) and extract it.
 2. Review `WhatsAppVDFix.cs` and `install.ps1` in any text editor.
-3. Open **PowerShell** inside the extracted folder and run:
+3. Open **PowerShell** inside the extracted folder and run (`-ExecutionPolicy Bypass` only applies to this single command so unsigned local scripts can execute):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
@@ -104,7 +118,10 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
   Get-Process WhatsAppVDFix
   ```
 - **Temporarily disable auto-start** (for example, to test whether a future WhatsApp update has officially fixed the bug):
-  Open **Windows Settings → Apps → Startup** and toggle **WhatsAppVDFix** to **Off** (and optionally stop the current session with `Stop-Process -Name WhatsAppVDFix`).
+  Open **Windows Settings → Apps → Startup** and toggle **WhatsAppVDFix** to **Off**, and stop the active session with:
+  ```powershell
+  Stop-Process -Name WhatsAppVDFix
+  ```
 
 ---
 
@@ -134,12 +151,32 @@ What `uninstall.ps1` does:
 
 ---
 
+## FAQ & Troubleshooting
+
+- **Does this affect Microsoft Edge or WhatsApp Web tabs?**
+  No. The patch strictly checks that the process name is `msedgewebview2` (never `msedge`), with `WS_EX_LAYERED | WS_EX_TOOLWINDOW` and `Chrome_WidgetWin_1`. Regular Edge windows and PWAs are untouched.
+- **Do I need to restart Windows or WhatsApp after installing?**
+  No — it takes effect immediately. If WhatsApp was already open on another Virtual Desktop when you installed it, switching Virtual Desktops once triggers synchronization.
+- **How do I check if Meta has officially fixed the bug?**
+  Run `Stop-Process -Name WhatsAppVDFix`, switch away from WhatsApp's Virtual Desktop, and click inside the region where WhatsApp sits. If clicks work normally without the patch running, Meta has fixed it and you can run `uninstall.ps1`.
+
+---
+
 ## Security & Privacy
 
 - **Zero network activity** at runtime (`WhatsAppVDFix.exe` never opens sockets or contacts any server).
 - **Zero telemetry, logging, or file writes** at runtime.
 - **No Administrator rights required** — runs strictly at standard user level (`HKCU` + `%LOCALAPPDATA%`).
 - **Single-file source** (`WhatsAppVDFix.cs`) so every Win32 API call can be audited in under 2 minutes.
+
+---
+
+## Reporting Issues
+
+If a future Windows 11 or WhatsApp Desktop update changes window class names or breaks behavior, please open an issue and include:
+1. Your **Windows 11 Build** (`winver`)
+2. Your **WhatsApp Desktop** version (`Get-AppxPackage *WhatsApp* | Select Version`)
+3. Your **WebView2 Runtime** version and a brief description of what happened.
 
 ---
 
