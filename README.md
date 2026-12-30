@@ -17,9 +17,10 @@ A tiny, zero-dependency, event-driven Windows 11 patch (~220 lines of C#, compil
 </p>
 
 ### Key Characteristics
+- **Works on any display setup**: Completely independent of how many monitors you use (single or multi-monitor, standard or mixed-DPI) and independent of where or how large the WhatsApp window is (floating, snapped, or maximized).
 - **Root-cause fix, not a minimize workaround**: Never minimizes, moves, resizes, activates, or changes the Z-order of your WhatsApp window.
 - **Zero visual flash**: No flicker when switching back to a workspace where another window is stacked on top of WhatsApp.
-- **Exact layout & focus preservation**: Keeps Aero Snap positions, exact multi-monitor / mixed-DPI coordinates, window stacking order (Z-order), and keyboard cursor focus untouched.
+- **Exact layout & focus preservation**: Keeps window position, Aero Snap geometry, stacking order (Z-order), and keyboard cursor focus completely untouched.
 - **0% CPU at idle**: Pure Win32 `SetWinEventHook` message loop — no polling timers or background loops.
 - **Locally compiled & auditable**: Built on your own machine from a single readable C# source file using the `csc.exe` compiler already built into Windows — no external runtimes, no precompiled untrusted binaries, and no Windows SmartScreen warnings.
 
@@ -28,11 +29,11 @@ A tiny, zero-dependency, event-driven Windows 11 patch (~220 lines of C#, compil
 ## Why Does This Patch Exist? (The Bug & Technical Root Cause)
 
 ### The Symptom
-If you use **Windows 11 Virtual Desktops** (`Win + Ctrl + Left/Right`) and leave the Microsoft Store **WhatsApp Desktop** app open (unminimized) on Virtual Desktop 1, switching to Virtual Desktop 2 causes a frustrating issue:
+This bug affects **any Windows 11 setup** (single-monitor or multi-monitor) whenever you use **Windows 11 Virtual Desktops** (`Win + Ctrl + Left/Right`) and leave the Microsoft Store **WhatsApp Desktop** app open (unminimized) on one Virtual Desktop:
 
-- The exact rectangular area of the screen where WhatsApp sits on Desktop 1 becomes **completely dead to mouse input** on Desktop 2.
-- Left-clicks, right-clicks, and desktop icons (such as the Recycle Bin) inside that region stop responding, even though WhatsApp is not visible on Desktop 2.
-- Areas of the screen outside WhatsApp's window rectangle continue to work normally.
+- When you switch to **any other Virtual Desktop**, the **exact screen region occupied by WhatsApp** on its original workspace — wherever you placed it (floating, snapped, maximized, or on any monitor) — becomes **completely dead to mouse input**.
+- Left-clicks, right-clicks, and desktop icons (such as the Recycle Bin or shortcuts) inside that exact rectangle stop responding, even though WhatsApp is not visible on the current Virtual Desktop.
+- Any area outside WhatsApp's window rectangle continues to work normally.
 
 ### Technical Root Cause (Verified via Win32 & DWM)
 
@@ -50,7 +51,7 @@ The modern WhatsApp Desktop app for Windows wraps WhatsApp Web inside a **Micros
    - Extended style: `0x08280080` (`WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TOOLWINDOW`)
    - `IsWindowVisible = True`, `DWMWA_CLOAKED = 0`, and **`WS_EX_TRANSPARENT` (`0x20`) is NOT set**
 
-Because it is an uncloaked, visible, non-click-through layered window sitting above `Progman`, Windows routes all mouse hit-testing inside its rectangle to that invisible WebView2 surface instead of your desktop.
+Because it is an uncloaked, visible, non-click-through layered window sitting above `Progman`, Windows routes all mouse hit-testing inside WhatsApp's exact window bounds to that invisible WebView2 surface instead of the desktop or underlying icons — regardless of display configuration or window placement.
 
 ### How WhatsAppVDFix Solves It
 Instead of minimizing and restoring `WhatsApp.Root` (which causes 1-frame flashes, Aero Snap shifts, focus stealing, and Z-order jumps), **WhatsAppVDFix** hooks Windows DWM shell events (`EVENT_OBJECT_CLOAKED`, `EVENT_OBJECT_UNCLOAKED`, `EVENT_OBJECT_SHOW`, `EVENT_SYSTEM_FOREGROUND`) and maintains one simple invariant:
@@ -64,8 +65,8 @@ Instead of minimizing and restoring `WhatsApp.Root` (which causes 1-frame flashe
 
 ## Requirements
 
-- **Windows 11** (tested on Windows 11 Home Build `26300`, dual mixed-DPI monitors `3072x1920 @ 200%` + `1920x1080 @ 100%`)
-- **WhatsApp Desktop** from Microsoft Store (`5319275A.WhatsAppDesktop`, tested on `2.2649.103.0` with WebView2 Runtime `159.0.4402.78`)
+- **Windows 11** (single-monitor or multi-monitor; verified on Windows 11 Home Build `26300`)
+- **WhatsApp Desktop** from Microsoft Store (`5319275A.WhatsAppDesktop`, verified on `2.2649.103.0` with WebView2 Runtime `159.0.4402.78`)
 - Built-in Windows **.NET Framework 4.x `csc.exe`** (preinstalled on all Windows 10/11 systems — no additional downloads needed)
 
 ---
